@@ -739,8 +739,9 @@ private extension DanmakuView {
     #endif
     
     func appendCellToPool(_ cell: DanmakuCell) {
+        // Pooled cells can otherwise reappear during dismissal or a late redraw.
+        cell.removeFromSuperview()
         guard let cs = cell.model?.cellClass else {
-            cell.removeFromSuperview()
             return
         }
         var array = danmakuPool[NSStringFromClass(cs)]

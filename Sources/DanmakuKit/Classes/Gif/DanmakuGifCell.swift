@@ -7,7 +7,6 @@
 //
 
 import UIKit
-import MobileCoreServices
 
 /// You can use or inherit this cell to shoot a danmaku with a GIF animation.
 /// You need to implement the DanmakuGifCellModel protocol for your data source.
@@ -54,7 +53,7 @@ open class DanmakuGifCell: DanmakuCell {
         
         let info: [CFString: Any] = [
             kCGImageSourceShouldCache: true,
-            kCGImageSourceTypeIdentifierHint: kUTTypeGIF
+            kCGImageSourceTypeIdentifierHint: "com.compuserve.gif" as CFString
         ]
         guard let imageSource = CGImageSourceCreateWithData(data as CFData, info as CFDictionary) else {
             debugPrint("Could not create gif animetion because imageSource create failed.")
