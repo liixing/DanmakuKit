@@ -40,7 +40,7 @@ public class DanmakuAsyncLayer: CALayer {
     public var didDisplay: ((_ layer: DanmakuAsyncLayer, _ finished: Bool) -> Void)?
     
     /// The number of queues to draw the danmaku.
-    public static var drawDanmakuQueueCount = 16 {
+    public static var drawDanmakuQueueCount = 4 {
         didSet {
             guard drawDanmakuQueueCount != oldValue else { return }
             pool = nil
@@ -261,6 +261,7 @@ public class DanmakuAsyncLayer: CALayer {
     }
     
     private lazy var queue: DispatchQueue = {
+        DanmakuAsyncLayer.createPoolIfNeed()
         return DanmakuAsyncLayer.pool?.queue ?? DispatchQueue(label: "com.DanmakuKit.DanmakuAsynclayer")
     }()
     

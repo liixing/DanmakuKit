@@ -375,6 +375,7 @@ public extension DanmakuView {
         bottomTracks.forEach {
             $0.stop()
         }
+        danmakuPool.removeAll()
         status = .stop
     }
     
@@ -476,6 +477,7 @@ public extension DanmakuView {
         floatingTracks.forEach { $0.clean() }
         bottomTracks.forEach { $0.clean() }
         topTracks.forEach { $0.clean() }
+        danmakuPool.removeAll()
     }
     
     /// When you change some properties of the danmakuView or cellModel that might affect the danmaku, you must make changes in the closure of this method.
@@ -741,15 +743,21 @@ private extension DanmakuView {
     func appendCellToPool(_ cell: DanmakuCell) {
         // Pooled cells can otherwise reappear during dismissal or a late redraw.
         cell.removeFromSuperview()
+        #if os(macOS)
+        cell.layer?.contents = nil
+        #else
+        cell.layer.contents = nil
+        #endif
         guard let cs = cell.model?.cellClass else {
+            cell.model = nil
             return
         }
-        var array = danmakuPool[NSStringFromClass(cs)]
-        if array == nil {
-            array = []
-        }
-        array?.append(cell)
-        danmakuPool[NSStringFromClass(cs)] = array
+        cell.model = nil
+        let key = NSStringFromClass(cs)
+        var array = danmakuPool[key] ?? []
+        guard array.count < 48 else { return }
+        array.append(cell)
+        danmakuPool[key] = array
     }
     
     func cellPlayingStop(_ cell: DanmakuCell) {
